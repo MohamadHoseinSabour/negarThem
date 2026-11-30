@@ -361,7 +361,19 @@
   .site-header.is-sticky .negar-main-header .container {
     max-width: 100% !important;
     width: 100% !important;
-    padding-inline: 2rem !important;
+    padding-inline: 0.85rem !important;
+  }
+
+  @media (max-width: 1023.98px) {
+    .negar-main-header .container {
+      gap: 0.65rem !important;
+    }
+    .negar-main-header .category-menu-btn {
+      padding: 0.45rem 0.65rem !important;
+    }
+    .negar-main-header .negar-login-trigger {
+      padding: 0.35rem 0.65rem !important;
+    }
   }
 
   /* Compact proportional search bar inside sticky island */
@@ -380,6 +392,12 @@
   .site-header.is-sticky .negar-main-header .header-search form:focus-within {
     background-color: #ffffff !important;
     border-color: var(--color-primary, #e11242) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-header.is-sticky .negar-main-header .container {
+    padding-inline: 2rem !important;
   }
 }
 
@@ -719,6 +737,139 @@ body.drawer-open {
 }
 
 /* Mobile Drawer Tabs */
+
+
+/* Mobile Drawer Category Accordion Tree (Matches Shop Filter Tree) */
+.mobile-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mobile-cat-list__item {
+  list-style: none;
+  margin: 0;
+}
+.mobile-cat-item__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  border-radius: 10px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.mobile-cat-list__item--parent > .mobile-cat-item__heading {
+  border: 1px solid #ffd4df;
+  background: #fff7f9;
+  color: #9f1239;
+  font-weight: 700;
+  padding-inline: 0.65rem 0.25rem;
+}
+.mobile-cat-list__item--parent > .mobile-cat-item__heading:hover,
+.mobile-cat-list__item--parent.is-active > .mobile-cat-item__heading {
+  border-color: #fca5a5;
+  background: #fff1f2;
+}
+.mobile-cat-item__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  gap: 0.45rem;
+  padding: 0.45rem 0;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+.mobile-cat-item__name {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.mobile-cat-item__kind {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #ffe8ee;
+  color: #c70d42;
+  font-size: 0.64rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.mobile-cat-item__count {
+  flex: 0 0 auto;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.mobile-cat-item__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  color: #9f1239;
+  cursor: pointer;
+}
+.mobile-cat-item__toggle .arrow {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+.mobile-cat-list__item.is-expanded > .mobile-cat-item__heading .mobile-cat-item__toggle .arrow {
+  transform: rotate(180deg);
+}
+.mobile-cat-list__sub {
+  margin-top: 0.4rem;
+  margin-inline-start: 0.75rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid #ffd4df;
+}
+.mobile-cat-list__sub[hidden] {
+  display: none !important;
+}
+.mobile-cat-list__children {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mobile-cat-list__item--child > .mobile-cat-item__heading {
+  border: 1px solid #f1f5f9;
+  background: #f8fafc;
+  color: #475569;
+  border-radius: 8px;
+  padding-inline: 0.65rem 0.4rem;
+}
+.mobile-cat-list__item--child > .mobile-cat-item__heading:hover,
+.mobile-cat-list__item--child.is-active > .mobile-cat-item__heading {
+  border-color: #f7a9c0;
+  background: #fff0f4;
+  color: #be123c;
+}
+.mobile-cat-list__item--child .mobile-cat-item__link {
+  min-height: 36px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
 .mobile-drawer-tabs .tab-btn.active {
   background-color: #ffffff;
   color: var(--color-primary);

@@ -104,13 +104,16 @@ $mobile_hotline_href = function_exists( 'negar_shop_phone_href' ) ? negar_shop_p
 						unset( $mobile_group );
 					}
 
+					$current_cat_id = ( function_exists( 'is_product_category' ) && is_product_category() ) ? get_queried_object_id() : 0;
+					$ancestor_ids   = $current_cat_id ? get_ancestors( $current_cat_id, 'product_cat', 'taxonomy' ) : array();
+
 					$render_mobile_categories = null;
-					$render_mobile_categories = static function ( $parent_id = 0, $depth = 0 ) use ( &$render_mobile_categories, $mobile_categories_by_parent ) {
+					$render_mobile_categories = static function ( $parent_id = 0, $depth = 0 ) use ( &$render_mobile_categories, $mobile_categories_by_parent, $current_cat_id, $ancestor_ids ) {
 						if ( empty( $mobile_categories_by_parent[ $parent_id ] ) ) {
 							return;
 						}
 
-						$list_class = 0 === $depth ? 'mobile-cat-list list-none m-0 p-0 space-y-1 text-sm' : 'mobile-cat-list__children list-none m-0 space-y-1 text-sm';
+						$list_class = 0 === $depth ? 'mobile-cat-list list-none m-0 p-0' : 'mobile-cat-list__children list-none m-0 p-0';
 						echo '<ul class="' . esc_attr( $list_class ) . '">';
 
 						foreach ( $mobile_categories_by_parent[ $parent_id ] as $mobile_cat ) {
@@ -119,12 +122,49 @@ $mobile_hotline_href = function_exists( 'negar_shop_phone_href' ) ? negar_shop_p
 								continue;
 							}
 
-							echo '<li class="mobile-cat-list__item mobile-cat-list__item--depth-' . esc_attr( $depth ) . '">';
-							echo '<a href="' . esc_url( $term_link ) . '" class="flex items-center justify-between py-2.5 px-3 rounded-lg text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition">';
-							echo '<span>' . esc_html( $mobile_cat->name ) . '</span>';
-							echo '<span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">' . esc_html( $mobile_cat->count ) . '</span>';
+							$term_id      = (int) $mobile_cat->term_id;
+							$has_children = ! empty( $mobile_categories_by_parent[ $term_id ] );
+							$is_active    = ( $term_id === $current_cat_id );
+							$is_expanded  = $is_active || in_array( $term_id, $ancestor_ids, true );
+
+							$item_classes = array(
+								'mobile-cat-list__item',
+								'mobile-cat-list__item--depth-' . min( $depth, 4 ),
+								0 === $depth ? 'mobile-cat-list__item--parent' : 'mobile-cat-list__item--child',
+							);
+							if ( $has_children ) {
+								$item_classes[] = 'mobile-cat-list__item--has-children';
+							}
+							if ( $has_children && $is_expanded ) {
+								$item_classes[] = 'is-expanded';
+							}
+							if ( $is_active ) {
+								$item_classes[] = 'is-active';
+							}
+
+							echo '<li class="' . esc_attr( implode( ' ', $item_classes ) ) . '">';
+							echo '<div class="mobile-cat-item__heading">';
+							echo '<a href="' . esc_url( $term_link ) . '" class="mobile-cat-item__link">';
+							echo '<span class="mobile-cat-item__name">' . esc_html( $mobile_cat->name ) . '</span>';
+							if ( 0 === $depth ) {
+								echo '<span class="mobile-cat-item__kind">' . esc_html__( 'دسته اصلی', 'negar-shop' ) . '</span>';
+							} else {
+								echo '<span class="mobile-cat-item__count">' . esc_html( number_format_i18n( (int) $mobile_cat->count ) ) . '</span>';
+							}
 							echo '</a>';
-							$render_mobile_categories( (int) $mobile_cat->term_id, $depth + 1 );
+							if ( $has_children ) {
+								echo '<button type="button" class="mobile-cat-item__toggle" aria-expanded="' . ( $is_expanded ? 'true' : 'false' ) . '" aria-controls="mobile-cat-sub-' . esc_attr( $term_id ) . '" aria-label="' . esc_attr( sprintf( __( 'نمایش زیردسته‌های %s', 'negar-shop' ), $mobile_cat->name ) ) . '">';
+								echo '<svg width="14" height="14" viewBox="0 0 12 12" fill="none" class="arrow" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+								echo '</button>';
+							}
+							echo '</div>';
+
+							if ( $has_children ) {
+								echo '<div id="mobile-cat-sub-' . esc_attr( $term_id ) . '" class="mobile-cat-list__sub"' . ( $is_expanded ? '' : ' hidden' ) . '>';
+								$render_mobile_categories( $term_id, $depth + 1 );
+								echo '</div>';
+							}
+
 							echo '</li>';
 						}
 

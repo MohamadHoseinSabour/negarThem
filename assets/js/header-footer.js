@@ -154,7 +154,7 @@
     emptyBox.className = 'p-6 text-center text-xs text-slate-500';
     const p = document.createElement('p');
     p.className = 'm-0';
-    p.textContent = (params.i18n && params.i18n.error) ? params.i18n.error : 'کالایی با این مشخصات یافت نشد.';
+    p.textContent = (params.i18n && params.i18n.noResults) ? params.i18n.noResults : 'کالایی با این مشخصات یافت نشد.';
     emptyBox.appendChild(p);
     container.appendChild(emptyBox);
   }
@@ -355,9 +355,35 @@
         });
 
         const targetPane = document.querySelector(targetId);
-        if (targetPane) targetPane.classList.remove('hidden');
+
+
+        if (targetPane) {
+          targetPane.classList.remove('hidden');
+        }
       });
     });
+
+    // Mobile Category Accordion Toggle (matches Shop sidebar hierarchy)
+    const mobileCatTab = document.getElementById('mobile-tab-categories');
+    if (mobileCatTab) {
+      mobileCatTab.addEventListener('click', function (e) {
+        const toggleBtn = e.target.closest('.mobile-cat-item__toggle');
+        if (!toggleBtn) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const item = toggleBtn.closest('.mobile-cat-list__item');
+        const subId = toggleBtn.getAttribute('aria-controls');
+        const subEl = subId ? document.getElementById(subId) : null;
+        if (!item || !subEl) return;
+
+        const willExpand = !item.classList.contains('is-expanded');
+        item.classList.toggle('is-expanded', willExpand);
+        toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+        subEl.hidden = !willExpand;
+      });
+    }
   }
 
   /**
