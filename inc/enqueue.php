@@ -488,13 +488,13 @@ function negar_shop_scripts() {
 		);
 
 		global $wpdb;
-		$prices = $wpdb->get_row( "SELECT MIN(CAST(meta_value AS DECIMAL(10,2))) as min_p, MAX(CAST(meta_value AS DECIMAL(10,2))) as max_p FROM {$wpdb->postmeta} WHERE meta_key = '_price' AND meta_value > 0" );
+		$prices = $wpdb->get_row( "SELECT MIN(CAST(meta_value AS DECIMAL(15,2))) as min_p, MAX(CAST(meta_value AS DECIMAL(15,2))) as max_p FROM {$wpdb->postmeta} WHERE meta_key = '_price' AND meta_value > 0" );
 		$lowest_price  = ( $prices && $prices->min_p ) ? (int) $prices->min_p : 10000;
 		$highest_price = ( $prices && $prices->max_p ) ? (int) $prices->max_p : 100000000;
 
 		wp_localize_script(
 			'kaveh-ajax-shop-method-js',
-			'kavehShopData',
+			'kavehShopFilterData',
 			array(
 				'ajaxurl'           => admin_url( 'admin-ajax.php' ),
 				'ksiteurl'          => admin_url( 'admin-ajax.php' ),
@@ -509,10 +509,11 @@ function negar_shop_scripts() {
 					'taxonomy' => is_tax() ? get_queried_object()->taxonomy : '',
 					'term_id'  => is_tax() ? get_queried_object_id() : 0,
 					'termId'   => is_tax() ? get_queried_object_id() : 0,
-					'baseUrl'  => is_shop() ? ( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ) ) : ( is_tax() ? get_term_link( get_queried_object_id() ) : '' ),
+					'baseUrl'  => is_shop() ? ( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' ) ) : ( ( is_tax() && ! is_wp_error( $_tl = get_term_link( get_queried_object_id() ) ) ) ? $_tl : '' ),
 				),
 				'invalid_response'  => 'پاسخی از سرور دریافت نشد.',
 				'filter_error'      => 'خطایی در فیلتر محصولات رخ داد.',
+				'merge_cart_keys'   => true,
 			)
 		);
 
@@ -535,6 +536,11 @@ function negar_shop_scripts() {
 	}
 
 	// Single Product Interactive Script
+	wp_add_inline_script(
+		'kaveh-ajax-shop-method-js',
+		'window.kavehShopData = Object.assign({}, window.kavehShopData || {}, typeof kavehShopFilterData === "object" && kavehShopFilterData ? kavehShopFilterData : {});',
+		'before'
+	);
 	if ( function_exists( 'is_product' ) && is_product() ) {
 		wp_enqueue_script(
 			'kaveh-magnify-js',

@@ -113,10 +113,10 @@ $specs = negar_shop_get_product_specs( $product );
 								$pros        = get_comment_meta( $comm->comment_ID, 'pros', true );
 								$cons        = get_comment_meta( $comm->comment_ID, 'cons', true );
 								if ( ! is_array( $pros ) ) {
-									$pros = ! empty( $pros ) ? (array) maybe_unserialize( $pros ) : array();
+									$pros = ( is_string( $pros ) && '' !== trim( $pros ) ) ? array( $pros ) : array();
 								}
 								if ( ! is_array( $cons ) ) {
-									$cons = ! empty( $cons ) ? (array) maybe_unserialize( $cons ) : array();
+									$cons = ( is_string( $cons ) && '' !== trim( $cons ) ) ? array( $cons ) : array();
 								}
 						?>
 								<li id="comment-<?php echo esc_attr( $comm->comment_ID ); ?>" class="kav-reviews2-item bg-white p-4 rounded-4 shadow-sm border border-slate-100">

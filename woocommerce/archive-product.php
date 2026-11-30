@@ -32,8 +32,8 @@ get_header();
 				</div>
 
 				<div class="row">
-					<!-- Sidebar Filters Column: col-6 col-md-4 col-xl-3 category-nk__filter-col -->
-					<div class="col-6 col-md-4 col-xl-3 category-nk__filter-col">
+					<!-- Sidebar Filters Column: col-lg-4 col-xl-3 category-nk__filter-col -->
+					<div class="col-lg-4 col-xl-3 category-nk__filter-col">
 						<?php get_template_part( 'template-parts/shop/sidebar-filters' ); ?>
 					</div>
 

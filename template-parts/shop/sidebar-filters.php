@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Retrieve prices
 global $wpdb;
-$prices = $wpdb->get_row( "SELECT MIN(CAST(meta_value AS DECIMAL(10,2))) as min_p, MAX(CAST(meta_value AS DECIMAL(10,2))) as max_p FROM {$wpdb->postmeta} WHERE meta_key = '_price' AND meta_value > 0" );
+$prices = $wpdb->get_row( "SELECT MIN(CAST(meta_value AS DECIMAL(15,2))) as min_p, MAX(CAST(meta_value AS DECIMAL(15,2))) as max_p FROM {$wpdb->postmeta} WHERE meta_key = '_price' AND meta_value > 0" );
 $lowest_price  = ( $prices && $prices->min_p ) ? (int) $prices->min_p : 10000;
 $highest_price = ( $prices && $prices->max_p ) ? (int) $prices->max_p : 100000000;
 

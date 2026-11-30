@@ -15,6 +15,20 @@
     params: window.negarShopParams || {},
   };
 
+  // Compatibility bridge for vendor scripts (e.g. main-single-product.min.js) expecting kavehNewSwiper.
+  if (typeof window.kavehNewSwiper !== 'function') {
+    window.kavehNewSwiper = function (selectorOrEl, options) {
+      if (typeof window.Swiper !== 'function') {
+        return null;
+      }
+      const target = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
+      if (!target) {
+        return null;
+      }
+      return new window.Swiper(target, options || {});
+    };
+  }
+
   /**
    * Event Dispatcher Helper
    */

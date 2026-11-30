@@ -14,9 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Handle live product filtering via kaveh_shop_filters action
  */
 function negar_shop_kaveh_ajax_shop_filters() {
-	if ( isset( $_POST['nonce'] ) ) {
-		check_ajax_referer( 'kaveh_shop_filter_nonce', 'nonce' );
-	}
+	check_ajax_referer( 'kaveh_shop_filter_nonce', 'nonce' );
 
 	$paged       = isset( $_POST['page'] ) ? max( 1, absint( $_POST['page'] ) ) : ( isset( $_POST['paged'] ) ? max( 1, absint( $_POST['paged'] ) ) : 1 );
 	$orderby_raw = ! empty( $_POST['sortt'] ) ? sanitize_text_field( wp_unslash( $_POST['sortt'] ) ) : ( ! empty( $_POST['orderby'] ) ? sanitize_text_field( wp_unslash( $_POST['orderby'] ) ) : 'menu_order' );
@@ -120,8 +118,12 @@ function negar_shop_kaveh_ajax_shop_filters() {
 
 	if ( ! empty( $attr_taxonomies ) && is_array( $attr_taxonomies ) && ! empty( $attr_terms ) && is_array( $attr_terms ) ) {
 		foreach ( $attr_taxonomies as $idx => $tax_name ) {
-			$tax_name = sanitize_text_field( (string) $tax_name );
-			if ( empty( $tax_name ) ) {
+			$tax_name = sanitize_key( (string) $tax_name );
+			if ( empty( $tax_name ) || ! taxonomy_exists( $tax_name ) ) {
+				continue;
+			}
+			$is_allowed_tax = ( 0 === strpos( $tax_name, 'pa_' ) ) || in_array( $tax_name, array( 'product_cat', 'product_tag', 'product_brand' ), true );
+			if ( ! $is_allowed_tax ) {
 				continue;
 			}
 			$terms = isset( $attr_terms[ $idx ] ) ? (array) $attr_terms[ $idx ] : array();

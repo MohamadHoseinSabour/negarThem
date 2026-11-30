@@ -201,11 +201,16 @@ class Negar_Club_VIP_Products {
 	 */
 	public static function get_vip_product_ids() {
 		static $cached_ids = null;
+		static $resolving  = false;
 		if ( null !== $cached_ids ) {
 			return $cached_ids;
 		}
+		if ( $resolving ) {
+			return array();
+		}
 
-		$ids = array();
+		$resolving = true;
+		$ids       = array();
 		foreach ( self::get_authorized_plan_ids() as $plan_id ) {
 			$pid = self::get_plan_product_id( $plan_id );
 			if ( $pid > 0 ) {
@@ -216,11 +221,12 @@ class Negar_Club_VIP_Products {
 		// Also check by meta key for any unmapped VIP products in DB
 		if ( function_exists( 'get_posts' ) ) {
 			$meta_posts = get_posts( array(
-				'post_type'      => 'product',
-				'post_status'    => 'any',
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'meta_query'     => array(
+				'post_type'                => 'product',
+				'post_status'              => 'any',
+				'posts_per_page'           => -1,
+				'fields'                   => 'ids',
+				'negar_allow_vip_products' => true,
+				'meta_query'               => array(
 					array(
 						'key'     => self::META_KEY_PLAN_ID,
 						'value'   => self::get_authorized_plan_ids(),
@@ -235,6 +241,7 @@ class Negar_Club_VIP_Products {
 			}
 		}
 
+		$resolving  = false;
 		$cached_ids = array_values( array_unique( array_filter( $ids ) ) );
 		return $cached_ids;
 	}
@@ -328,12 +335,46 @@ class Negar_Club_VIP_Products {
 	}
 
 	/**
+	 * Check whether the current REST request targets the public WooCommerce Store API product endpoints
+	 * without an explicit manager request for hidden visibility items.
+	 *
+	 * @return bool
+	 */
+	private static function is_public_store_api_product_request() {
+		if ( ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return false;
+		}
+
+		$route = '';
+		if ( isset( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+			$route = (string) $GLOBALS['wp']->query_vars['rest_route'];
+		} elseif ( isset( $_SERVER['REQUEST_URI'] ) && function_exists( 'rest_get_url_prefix' ) ) {
+			$prefix = '/' . trim( rest_get_url_prefix(), '/' );
+			$path   = (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH );
+			$pos    = strpos( $path, $prefix );
+			if ( false !== $pos ) {
+				$route = substr( $path, $pos + strlen( $prefix ) );
+			}
+		}
+
+		if ( ! preg_match( '#^/wc/store(?:/v\d+)?/products(?:/\d+)?/?$#', $route ) ) {
+			return false;
+		}
+
+		if ( current_user_can( 'manage_woocommerce' ) && isset( $_GET['catalog_visibility'] ) && 'hidden' === sanitize_key( wp_unslash( $_GET['catalog_visibility'] ) ) ) {
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
 	 * Hook for woocommerce_product_query to exclude VIP products from main catalog/archive query.
 	 *
 	 * @param WP_Query $q Query object.
 	 */
 	public static function filter_woocommerce_product_query( $q ) {
-		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST && ! self::is_public_store_api_product_request() ) ) {
 			return;
 		}
 
@@ -371,7 +412,12 @@ class Negar_Club_VIP_Products {
 	 * @param WP_Query $q Query object.
 	 */
 	public static function filter_storefront_pre_get_posts( $q ) {
-		if ( is_admin() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( is_admin() || wp_doing_cron() ) {
+			return;
+		}
+
+		$is_store_api_products = self::is_public_store_api_product_request();
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST && ! $is_store_api_products ) {
 			return;
 		}
 
@@ -392,7 +438,7 @@ class Negar_Club_VIP_Products {
 			$is_product_query = true;
 		}
 
-		if ( $is_product_query && ( $q->is_main_query() || $q->is_search() ) ) {
+		if ( $is_product_query && ( $q->is_main_query() || $q->is_search() || $is_store_api_products ) ) {
 			self::filter_woocommerce_product_query( $q );
 		}
 	}

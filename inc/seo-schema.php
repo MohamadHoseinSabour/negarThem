@@ -16,10 +16,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 function negar_shop_opengraph_meta_tags() {
 	$site_name   = negar_theme_brand_label();
 	$title       = wp_get_document_title();
-	$url         = is_front_page() ? home_url( '/' ) : get_permalink();
 	$description = get_bloginfo( 'description' );
 	$type        = 'website';
 	$image       = '';
+
+	if ( is_front_page() || is_home() ) {
+		$url = home_url( '/' );
+	} elseif ( is_singular() ) {
+		$url = get_permalink();
+	} elseif ( is_tax() || is_category() || is_tag() ) {
+		$term_link = get_term_link( get_queried_object() );
+		$url       = ! is_wp_error( $term_link ) ? $term_link : home_url( '/' );
+	} elseif ( function_exists( 'is_shop' ) && is_shop() && function_exists( 'wc_get_page_permalink' ) ) {
+		$url = wc_get_page_permalink( 'shop' );
+	} elseif ( isset( $GLOBALS['wp']->request ) && '' !== $GLOBALS['wp']->request ) {
+		$url = home_url( trailingslashit( ltrim( (string) $GLOBALS['wp']->request, '/' ) ) );
+	} else {
+		$url = home_url( '/' );
+	}
 
 	if ( is_singular() ) {
 		$post_id = get_the_ID();

@@ -101,7 +101,7 @@ if ( empty( $stories ) ) {
 		<!-- Story Header -->
 		<div class="story-modal-header">
 			<div class="flex items-center gap-2.5">
-				<img id="story-modal-avatar" src="" alt="" class="w-9 h-9 rounded-full border-2 border-white object-cover" width="36" height="36">
+				<img id="story-modal-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="w-9 h-9 rounded-full border-2 border-white object-cover hidden" width="36" height="36">
 				<div class="flex flex-col text-right">
 					<span id="story-modal-title" class="text-xs font-black text-white leading-tight"></span>
 					<span id="story-modal-badge" class="text-3xs text-rose-300 font-bold"></span>
@@ -274,7 +274,14 @@ document.addEventListener('DOMContentLoaded', function() {
 		const currentBar = document.getElementById('story-progress-fill-' + idx);
 
 		// Header
-		avatarEl.src = s.thumb || s.img || '';
+		const avatarSrc = s.thumb || s.img || '';
+		if (avatarSrc) {
+			avatarEl.src = avatarSrc;
+			avatarEl.classList.remove('hidden');
+		} else {
+			avatarEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+			avatarEl.classList.add('hidden');
+		}
 		titleEl.textContent = s.title;
 		badgeEl.textContent = s.badge || '';
 

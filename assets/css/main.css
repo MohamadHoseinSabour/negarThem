@@ -1339,6 +1339,7 @@ select:focus {
 .popular-products-nk .product-nk .price .price i, .popular-products-nk .product-nk .price .price > span, .popular-products-nk .product-nk .price .price .toman-symbol { font-size: 14px; font-weight: 400; color: rgb(164, 168, 186); }
 
 .popular-products-nk .product-nk .price .price > span, .popular-products-nk .product-nk .price .price .toman-symbol { display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; }
+.product-card-currency { white-space: nowrap; flex-shrink: 0; }
 
 .popular-products-nk .product-nk .price .price .toman-symbol svg { width: 18px; height: 14px; display: block; }
 
@@ -1631,6 +1632,7 @@ body.kaveh-full-product-titles .product h2, body.kaveh-full-product-titles .prod
 .popular-products-nk .product-nk .price .price i, .popular-products-nk .product-nk .price .price > span, .popular-products-nk .product-nk .price .price .toman-symbol { font-size: 14px; font-weight: 400; color: rgb(164, 168, 186); }
 
 .popular-products-nk .product-nk .price .price > span, .popular-products-nk .product-nk .price .price .toman-symbol { display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; }
+.product-card-currency { white-space: nowrap; flex-shrink: 0; }
 
 .popular-products-nk .product-nk .price .price .toman-symbol svg { width: 18px; height: 14px; display: block; }
 

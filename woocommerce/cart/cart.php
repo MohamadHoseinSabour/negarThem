@@ -44,7 +44,7 @@ do_action( 'woocommerce_before_cart' ); ?>
 						<div class="cart-nk__box bg-white p-4 rounded-4 shadow-sm border border-light-subtle">
 							<div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
 								<h2 class="fs-6 fw-bold f-payda text-dark m-0">
-									اقلام سبد خرید (<?php echo esc_html( WC()->cart->get_cart_contents_count() ); ?> کالا)
+									اقلام سبد خرید (<?php echo esc_html( ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0 ); ?> کالا)
 								</h2>
 								<a href="<?php echo esc_url( wc_get_cart_url() . '?empty-cart=yes' ); ?>" class="text-muted text-decoration-none fs-7 f-payda d-none">
 									حذف همه

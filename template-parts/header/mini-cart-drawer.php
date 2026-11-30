@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php esc_html_e( 'سبد خرید شما', 'negar-shop' ); ?>
 			</h3>
 			<span class="negar-cart-count-drawer negar-cart-count badge badge-discount text-xs">
-				<?php echo class_exists( 'WooCommerce' ) ? esc_html( WC()->cart->get_cart_contents_count() ) : '0'; ?>
+				<?php echo ( function_exists( 'WC' ) && WC()->cart ) ? esc_html( WC()->cart->get_cart_contents_count() ) : '0'; ?>
 			</span>
 		</div>
 		<button type="button" class="drawer-close-btn w-8 h-8 rounded-full bg-white hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition" aria-label="<?php esc_attr_e( 'بستن سبد خرید', 'negar-shop' ); ?>">

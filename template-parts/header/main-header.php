@@ -82,7 +82,7 @@ $render_category_children = static function ( $parent_id = 0, $depth = 0 ) use (
 		<!-- 1. Right: Logo & Branding -->
 		<div class="header-logo shrink-0 flex items-center">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="flex items-center">
-				<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( negar_theme_brand_label() ); ?>" width="135" height="40" class="h-9 w-auto object-contain kavehlogost d-block" style="width: 135px !important; height: auto !important; max-height: 40px !important;">
+				<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( negar_theme_brand_label() ); ?>" width="135" height="40" class="h-8 lg:h-9 w-auto object-contain kavehlogost d-block" style="max-width: 135px; height: auto !important; max-height: 40px !important;">
 			</a>
 		</div>
 
@@ -210,11 +210,11 @@ $render_category_children = static function ( $parent_id = 0, $depth = 0 ) use (
 							
 							<!-- Badge Count -->
 							<span class="negar-cart-count-header negar-cart-count absolute -top-1 -right-1 bg-white text-rose-600 border border-rose-600 rounded-full text-[10px] w-4.5 h-4.5 flex items-center justify-center font-black leading-none">
-								<?php echo esc_html( WC()->cart->get_cart_contents_count() ); ?>
+								<?php echo esc_html( ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0 ); ?>
 							</span>
 						</div>
 
-						<span class="text-xs font-bold text-slate-700 group-hover:text-rose-600 transition hidden sm:inline-block">
+						<span class="text-xs font-bold text-slate-700 group-hover:text-rose-600 transition hidden lg:inline-block">
 							<?php echo esc_html( negar_theme_text( 'header', 'cart_label' ) ); ?>
 						</span>
 

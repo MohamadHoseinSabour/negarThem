@@ -151,13 +151,17 @@
 				${iconSvg}
 			</div>
 			<div class="toast-message text-xs sm:text-sm font-medium text-slate-800 flex-1 leading-snug">
-				${message}
+
 			</div>
 			<button type="button" class="toast-close text-slate-400 hover:text-slate-600 p-1" aria-label="بستن">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
 			</button>
 		`;
 
+		const toastMessageEl = toast.querySelector('.toast-message');
+		if (toastMessageEl) {
+			toastMessageEl.textContent = message == null ? '' : String(message);
+		}
 		container.appendChild(toast);
 
 		requestAnimationFrame(() => {

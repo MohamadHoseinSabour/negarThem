@@ -7,6 +7,10 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->customer ) {
+	return;
+}
 ?>
 
 <div class="cart-nk__left cart_totals bg-white p-4 rounded-4 shadow-sm border border-light-subtle <?php echo ( WC()->customer->has_calculated_shipping() ) ? 'calculated_shipping' : ''; ?>">

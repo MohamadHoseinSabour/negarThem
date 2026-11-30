@@ -39,7 +39,7 @@ $logo_url       = function_exists( 'negar_theme_logo_url' ) ? negar_theme_logo_u
 				<path d="M16 10a4 4 0 0 1-8 0"></path>
 			</svg>
 			<span class="negar-cart-count-mobile negar-cart-count badge badge-discount absolute -top-1.5 -right-1.5 text-2xs px-1.5 py-0.5">
-				<?php echo class_exists( 'WooCommerce' ) ? esc_html( WC()->cart->get_cart_contents_count() ) : '0'; ?>
+				<?php echo ( function_exists( 'WC' ) && WC()->cart ) ? esc_html( WC()->cart->get_cart_contents_count() ) : '0'; ?>
 			</span>
 		</button>
 	</div>

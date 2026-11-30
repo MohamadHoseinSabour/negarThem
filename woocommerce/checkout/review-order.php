@@ -7,6 +7,10 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+	return;
+}
 ?>
 
 <table class="shop_table woocommerce-checkout-review-order-table w-full text-xs sm:text-sm text-right mb-6" cellspacing="0">

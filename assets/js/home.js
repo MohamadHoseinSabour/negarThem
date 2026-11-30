@@ -316,7 +316,7 @@
    * Video Review Popup / Modal Handler (Demo 43 parity)
    */
   function initVideoPopups() {
-    const playButtons = document.querySelectorAll('.videos-nk__play');
+    const playButtons = Array.from(document.querySelectorAll('.videos-nk__play')).filter(function(btn) { return !btn.closest('.elementor-widget-videosnkkaveh'); });
     playButtons.forEach(function(btn) {
       btn.addEventListener('click', function(e) {
         e.preventDefault();

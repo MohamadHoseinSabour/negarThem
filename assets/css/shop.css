@@ -543,7 +543,7 @@
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 1050;
+    z-index: 2050;
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
@@ -573,6 +573,8 @@
     z-index: 2;
     max-height: 85vh;
     border-radius: 24px 24px 0 0 !important;
+    background-color: #ffffff !important;
+    opacity: 1 !important;
     overflow-y: auto;
     transform: translateY(100%);
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -901,6 +903,39 @@
   outline-offset: 3px;
 }
 @media (max-width: 575.98px) {
+  .category-nk__products > div {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .product-cart-thirty-two-nk .product-five-nk {
+    padding: 12px 10px 10px;
+    border-radius: 18px;
+  }
+  .product-cart-thirty-two-nk .product-five-nk .add-to-cart-price {
+    gap: 4px;
+  }
+  .product-cart-thirty-two-nk .product-five-nk .add-to-cart {
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+  .product-cart-thirty-two-nk .product-five-nk .price {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .product-cart-thirty-two-nk .product-five-nk .price .price {
+    font-size: 11.5px;
+    gap: 3px !important;
+    white-space: nowrap;
+  }
+  .product-cart-thirty-two-nk .product-five-nk .price .toman-symbol svg {
+    width: 15px;
+    height: 14px;
+  }
+  .product-cart-thirty-two-nk .product-five-nk .price .off del {
+    font-size: 10px;
+  }
   .woocommerce nav.woocommerce-pagination ul.page-numbers {
     gap: 0.35rem;
     padding: 0.35rem;
