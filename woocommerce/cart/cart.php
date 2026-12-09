@@ -138,15 +138,18 @@ do_action( 'woocommerce_before_cart' ); ?>
 													</div>
 
 													<?php
+													$trash_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
 													echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 														'woocommerce_cart_item_remove_link',
 														sprintf(
-															'<a href="%s" class="remove btn btn-sm p-1 text-danger rounded-circle hover-bg-light" aria-label="%s" data-product_id="%s" data-product_sku="%s"><i class="icon-trash-2 fs-6"></i></a>',
+															'<a href="%s" class="remove negar-cart-remove" aria-label="%s" title="%s" data-product_id="%s" data-product_sku="%s">%s</a>',
 															esc_url( wc_get_cart_remove_url( $cart_item_key ) ),
 															/* translators: %s is the product name */
-															esc_attr( sprintf( __( 'Remove %s from cart', 'woocommerce' ), wp_strip_all_tags( $_product->get_name() ) ) ),
+															esc_attr( sprintf( __( 'حذف %s از سبد خرید', 'negar-shop' ), wp_strip_all_tags( $_product->get_name() ) ) ),
+															esc_attr__( 'حذف از سبد خرید', 'negar-shop' ),
 															esc_attr( $product_id ),
-															esc_attr( $_product->get_sku() )
+															esc_attr( $_product->get_sku() ),
+															$trash_svg
 														),
 														$cart_item_key
 													);

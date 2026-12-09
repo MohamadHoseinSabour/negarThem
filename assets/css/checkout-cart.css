@@ -29,6 +29,41 @@
 	border-collapse: collapse;
 }
 
+.woocommerce-cart-form__cart-item a.remove,
+.woocommerce-cart-form__cart-item a.negar-cart-remove {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 34px !important;
+	height: 34px !important;
+	min-width: 34px !important;
+	min-height: 34px !important;
+	border-radius: 50% !important;
+	background-color: #fee2e2 !important;
+	border: 1px solid #fecaca !important;
+	color: #dc2626 !important;
+	text-decoration: none !important;
+	flex-shrink: 0 !important;
+	line-height: 1 !important;
+	font-size: 0 !important;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.woocommerce-cart-form__cart-item a.remove::before,
+.woocommerce-cart-form__cart-item a.negar-cart-remove::before {
+	display: none !important;
+	content: none !important;
+}
+
+.woocommerce-cart-form__cart-item a.remove:hover,
+.woocommerce-cart-form__cart-item a.negar-cart-remove:hover,
+.woocommerce-cart-form__cart-item a.remove:focus-visible,
+.woocommerce-cart-form__cart-item a.negar-cart-remove:focus-visible {
+	background-color: #dc2626 !important;
+	border-color: #dc2626 !important;
+	color: #ffffff !important;
+}
+
 .negar-cart-qty-box .quantity {
 	display: inline-flex;
 	align-items: center;
@@ -521,14 +556,57 @@
    7. Order Review & Payment Methods
    ========================================================================== */
 .woocommerce-checkout-review-order-table {
-	width: 100%;
+	display: table !important;
+	width: 100% !important;
+	table-layout: auto !important;
 	border-collapse: separate;
 	border-spacing: 0;
 	margin-bottom: 1.25rem;
 }
 
+.woocommerce-checkout-review-order-table thead {
+	display: table-header-group !important;
+}
+
+.woocommerce-checkout-review-order-table tbody {
+	display: table-row-group !important;
+}
+
+.woocommerce-checkout-review-order-table tfoot {
+	display: table-footer-group !important;
+}
+
+.woocommerce-checkout-review-order-table tr {
+	display: table-row !important;
+}
+
+.woocommerce-checkout-review-order-table th,
+.woocommerce-checkout-review-order-table td {
+	display: table-cell !important;
+	width: auto !important;
+	vertical-align: middle !important;
+}
+
+.woocommerce-checkout-review-order-table thead th:first-child,
+.woocommerce-checkout-review-order-table tbody td:first-child,
+.woocommerce-checkout-review-order-table tfoot th {
+	text-align: right !important;
+	padding-inline-start: 0.25rem !important;
+	padding-inline-end: 0.75rem !important;
+}
+
+.woocommerce-checkout-review-order-table thead th:last-child,
+.woocommerce-checkout-review-order-table tbody td:last-child,
+.woocommerce-checkout-review-order-table tfoot td {
+	text-align: left !important;
+	padding-inline-start: 0.75rem !important;
+	padding-inline-end: 0.25rem !important;
+	white-space: nowrap;
+}
+
 .woocommerce-checkout-review-order-table thead th {
-	padding: 0.625rem 0;
+	padding-top: 0.625rem;
+	padding-bottom: 0.625rem;
 	font-size: 0.8125rem;
 	color: var(--negar-checkout-text-muted);
 	font-weight: 600;
@@ -536,15 +614,16 @@
 }
 
 .woocommerce-checkout-review-order-table tbody td {
-	padding: 0.75rem 0;
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
 	border-bottom: 1px dashed #f1f5f9;
 	font-size: 0.8125rem;
-	vertical-align: middle;
 }
 
 .woocommerce-checkout-review-order-table tfoot th,
 .woocommerce-checkout-review-order-table tfoot td {
-	padding: 0.75rem 0;
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
 	font-size: 0.875rem;
 	border-top: 1px solid #f1f5f9;
 }

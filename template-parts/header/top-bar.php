@@ -15,21 +15,32 @@ if ( 0 === $topbar_enabled ) {
 	return;
 }
 
+$raw_settings = function_exists( 'negar_theme_settings_raw' ) ? negar_theme_settings_raw() : array();
+$raw_texts    = ( isset( $raw_settings['texts']['header'] ) && is_array( $raw_settings['texts']['header'] ) ) ? $raw_settings['texts']['header'] : array();
+
 // 1. Text with background (pill / badge)
-$tagline = (string) negar_theme_setting( 'header', 'topbar_tagline', '' );
-if ( '' === $tagline ) {
-	$tagline = (string) negar_theme_text( 'header', 'topbar_tagline' );
+if ( array_key_exists( 'topbar_tagline', $raw_texts ) ) {
+	$tagline = (string) $raw_texts['topbar_tagline'];
+} else {
+	$tagline = (string) negar_theme_setting( 'header', 'topbar_tagline', '' );
+	if ( '' === $tagline ) {
+		$tagline = (string) negar_theme_text( 'header', 'topbar_tagline' );
+	}
 }
-if ( '' === $tagline ) {
+if ( '' === $tagline && ! array_key_exists( 'topbar_tagline', $raw_texts ) && ! isset( $raw_settings['header']['topbar_tagline'] ) ) {
 	$tagline = __( 'خوش‌پوش یلدا باش', 'negar-shop' );
 }
 
 // 2. Text without background (simple text)
-$announcement = (string) negar_theme_setting( 'header', 'announcement', '' );
-if ( '' === $announcement ) {
-	$announcement = (string) negar_theme_text( 'header', 'topbar_announcement' );
+if ( array_key_exists( 'topbar_announcement', $raw_texts ) ) {
+	$announcement = (string) $raw_texts['topbar_announcement'];
+} else {
+	$announcement = (string) negar_theme_setting( 'header', 'announcement', '' );
+	if ( '' === $announcement ) {
+		$announcement = (string) negar_theme_text( 'header', 'topbar_announcement' );
+	}
 }
-if ( '' === $announcement ) {
+if ( '' === $announcement && ! array_key_exists( 'topbar_announcement', $raw_texts ) && ! isset( $raw_settings['header']['announcement'] ) ) {
 	$announcement = __( 'هر چیزی که برای استایل کردن لازمه', 'negar-shop' );
 }
 $announcement = apply_filters( 'negar_shop_topbar_announcement', $announcement );

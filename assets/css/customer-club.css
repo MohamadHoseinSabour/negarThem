@@ -431,33 +431,70 @@
 }
 
 .negar-club-plan-card__ceiling {
-	border-bottom: 1px dashed var(--club-slate-200);
-	padding-bottom: 12px;
-	margin-bottom: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 10px;
 }
 
 .negar-club-plan-card__ceiling-label {
-	display: block;
-	font-size: 0.75rem;
-	color: var(--club-slate-500);
-	margin-bottom: 4px;
+	font-size: 0.78125rem;
+	color: var(--club-slate-400);
+	margin: 0;
 }
 
 .negar-club-plan-card__ceiling-val {
 	display: flex;
 	align-items: baseline;
-	gap: 6px;
+	gap: 4px;
 }
 
+.negar-club-plan-card__ceiling-val del,
 .negar-club-plan-card__ceiling-val strong {
-	font-size: 1.5rem;
-	font-weight: 800;
-	color: var(--club-slate-900);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--club-slate-400);
+	text-decoration: line-through;
+	text-decoration-thickness: 1.5px;
 }
 
 .negar-club-plan-card__ceiling-val span {
+	font-size: 0.75rem;
+	color: var(--club-slate-400);
+}
+
+.negar-club-plan-card__prepayment {
+	border-bottom: 1px dashed var(--club-slate-200);
+	padding-bottom: 14px;
+	margin-bottom: 12px;
+}
+
+.negar-club-plan-card__prepayment-label {
+	display: block;
 	font-size: 0.8125rem;
-	color: var(--club-slate-500);
+	font-weight: 700;
+	color: var(--club-slate-600);
+	margin-bottom: 4px;
+}
+
+.negar-club-plan-card__prepayment-val {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.negar-club-plan-card__prepayment-val strong {
+	font-size: 1.75rem;
+	font-weight: 900;
+	color: var(--club-crimson);
+	line-height: 1.2;
+}
+
+.negar-club-plan-card__prepayment-val span {
+	font-size: 0.875rem;
+	font-weight: 700;
+	color: var(--club-slate-600);
 }
 
 .negar-club-plan-card__meta {

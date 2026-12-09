@@ -16,21 +16,34 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NEGAR_CLUB_VERSION', '1.3.0' );
-define( 'NEGAR_CLUB_DB_VERSION', '1.3.0' );
-define( 'NEGAR_CLUB_DIR', __DIR__ );
+if ( ! defined( 'NEGAR_CLUB_VERSION' ) ) {
+	define( 'NEGAR_CLUB_VERSION', '1.3.0' );
+}
+if ( ! defined( 'NEGAR_CLUB_DB_VERSION' ) ) {
+	define( 'NEGAR_CLUB_DB_VERSION', '1.3.0' );
+}
+if ( ! defined( 'NEGAR_CLUB_DIR' ) ) {
+	define( 'NEGAR_CLUB_DIR', __DIR__ );
+}
 
-// Core components
-require_once NEGAR_CLUB_DIR . '/includes/class-quote-calculator.php';
-require_once NEGAR_CLUB_DIR . '/includes/class-validator.php';
-require_once NEGAR_CLUB_DIR . '/includes/class-database.php';
-require_once NEGAR_CLUB_DIR . '/includes/class-roles.php';
-require_once NEGAR_CLUB_DIR . '/includes/class-vip-products.php';
-require_once NEGAR_CLUB_DIR . '/includes/class-membership-manager.php';
-require_once NEGAR_CLUB_DIR . '/includes/class-customer-dashboard.php';
-require_once NEGAR_CLUB_DIR . '/includes/class-application-manager.php';
-require_once NEGAR_CLUB_DIR . '/includes/admin/class-admin-applications.php';
-require_once NEGAR_CLUB_DIR . '/includes/admin/class-admin-memberships.php';
+// Core components (guarded to prevent class redeclaration when theme loads shared files first)
+$negar_club_class_files = array(
+	'Negar_Club_Quote_Calculator'    => '/includes/class-quote-calculator.php',
+	'Negar_Club_Validator'           => '/includes/class-validator.php',
+	'Negar_Club_Database'            => '/includes/class-database.php',
+	'Negar_Club_Roles'               => '/includes/class-roles.php',
+	'Negar_Club_VIP_Products'        => '/includes/class-vip-products.php',
+	'Negar_Club_Membership_Manager'  => '/includes/class-membership-manager.php',
+	'Negar_Club_Customer_Dashboard'  => '/includes/class-customer-dashboard.php',
+	'Negar_Club_Application_Manager' => '/includes/class-application-manager.php',
+	'Negar_Club_Admin_Applications'  => '/includes/admin/class-admin-applications.php',
+	'Negar_Club_Admin_Memberships'   => '/includes/admin/class-admin-memberships.php',
+);
+foreach ( $negar_club_class_files as $negar_club_class => $negar_club_rel_path ) {
+	if ( ! class_exists( $negar_club_class ) ) {
+		require_once NEGAR_CLUB_DIR . $negar_club_rel_path;
+	}
+}
 
 // Plugin lifecycle activation hooks
 register_activation_hook( __FILE__, array( 'Negar_Club_Database', 'create_tables' ) );

@@ -55,15 +55,17 @@ $allowed_ids = array( 'negar_aghaz', 'negar_plus', 'negar_vizhe' );
 					<div class="negar-club-plan-card__ceiling">
 						<span class="negar-club-plan-card__ceiling-label"><?php esc_html_e( 'سقف اعتبار خرید', 'negar-shop' ); ?></span>
 						<div class="negar-club-plan-card__ceiling-val">
-							<strong><?php echo esc_html( number_format_i18n( $ceiling ) ); ?></strong>
+							<del><?php echo esc_html( number_format_i18n( $ceiling ) ); ?> <span><?php esc_html_e( 'تومان', 'negar-shop' ); ?></span></del>
+						</div>
+					</div>
+					<div class="negar-club-plan-card__prepayment">
+						<span class="negar-club-plan-card__prepayment-label"><?php esc_html_e( 'پیش‌پرداخت اولیه', 'negar-shop' ); ?></span>
+						<div class="negar-club-plan-card__prepayment-val">
+							<strong><?php echo esc_html( number_format_i18n( $initial_payment ) ); ?></strong>
 							<span><?php esc_html_e( 'تومان', 'negar-shop' ); ?></span>
 						</div>
 					</div>
 					<div class="negar-club-plan-card__meta">
-						<div class="negar-club-plan-card__meta-item">
-							<span><?php esc_html_e( 'پیش‌پرداخت اولیه:', 'negar-shop' ); ?></span>
-							<strong><?php echo esc_html( number_format_i18n( $initial_payment ) ); ?> <?php esc_html_e( 'تومان', 'negar-shop' ); ?></strong>
-						</div>
 						<div class="negar-club-plan-card__meta-item">
 							<span><?php esc_html_e( 'مدت بازپرداخت:', 'negar-shop' ); ?></span>
 							<strong><?php echo esc_html( number_format_i18n( $duration ) ); ?> <?php esc_html_e( 'ماهه', 'negar-shop' ); ?></strong>

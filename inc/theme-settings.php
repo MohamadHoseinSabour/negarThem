@@ -5475,6 +5475,12 @@ function negar_theme_sanitize_full_settings( $submitted, $base_settings = null )
 
 					: sanitize_text_field( $value );
 
+				if ( 'header' === $component && 'topbar_tagline' === $key && ! array_key_exists( 'topbar_tagline', $submitted['header'] ?? array() ) ) {
+					$clean['header']['topbar_tagline'] = $clean['texts'][ $component ][ $key ];
+				} elseif ( 'header' === $component && 'topbar_announcement' === $key && ! array_key_exists( 'announcement', $submitted['header'] ?? array() ) ) {
+					$clean['header']['announcement'] = $clean['texts'][ $component ][ $key ];
+				}
+
 			}
 
 		}
@@ -5660,10 +5666,12 @@ function negar_theme_sanitize_full_settings( $submitted, $base_settings = null )
 	if ( isset( $submitted['header'] ) && is_array( $submitted['header'] ) ) {
 
 		if ( array_key_exists( 'announcement', $submitted['header'] ) ) {
-			$clean['header']['announcement'] = sanitize_text_field( $submitted['header']['announcement'] );
+			$clean['header']['announcement']               = sanitize_text_field( $submitted['header']['announcement'] );
+			$clean['texts']['header']['topbar_announcement'] = $clean['header']['announcement'];
 		}
 		if ( array_key_exists( 'topbar_tagline', $submitted['header'] ) ) {
-			$clean['header']['topbar_tagline'] = sanitize_text_field( $submitted['header']['topbar_tagline'] );
+			$clean['header']['topbar_tagline']             = sanitize_text_field( $submitted['header']['topbar_tagline'] );
+			$clean['texts']['header']['topbar_tagline']    = $clean['header']['topbar_tagline'];
 		}
 		if ( array_key_exists( 'topbar_icon_right', $submitted['header'] ) ) {
 			$clean['header']['topbar_icon_right'] = sanitize_text_field( $submitted['header']['topbar_icon_right'] );
@@ -5847,6 +5855,12 @@ function negar_theme_sanitize_settings( $submitted ) {
 				$value = is_scalar( $value ) ? $value : '';
 
 				$current['texts'][ $component ][ $key ] = 'textarea' === $field['type'] ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
+
+				if ( 'header' === $component && 'topbar_tagline' === $key ) {
+					$current['header']['topbar_tagline'] = $current['texts'][ $component ][ $key ];
+				} elseif ( 'header' === $component && 'topbar_announcement' === $key ) {
+					$current['header']['announcement'] = $current['texts'][ $component ][ $key ];
+				}
 
 			}
 
@@ -6049,10 +6063,12 @@ function negar_theme_sanitize_settings( $submitted ) {
 	if ( 'header_footer' === $tab ) {
 
 		if ( array_key_exists( 'announcement', $submitted['header'] ?? array() ) ) {
-			$current['header']['announcement'] = sanitize_text_field( $submitted['header']['announcement'] );
+			$current['header']['announcement']               = sanitize_text_field( $submitted['header']['announcement'] );
+			$current['texts']['header']['topbar_announcement'] = $current['header']['announcement'];
 		}
 		if ( array_key_exists( 'topbar_tagline', $submitted['header'] ?? array() ) ) {
-			$current['header']['topbar_tagline'] = sanitize_text_field( $submitted['header']['topbar_tagline'] );
+			$current['header']['topbar_tagline']             = sanitize_text_field( $submitted['header']['topbar_tagline'] );
+			$current['texts']['header']['topbar_tagline']    = $current['header']['topbar_tagline'];
 		}
 		if ( array_key_exists( 'topbar_icon_right', $submitted['header'] ?? array() ) ) {
 			$current['header']['topbar_icon_right'] = sanitize_text_field( $submitted['header']['topbar_icon_right'] );

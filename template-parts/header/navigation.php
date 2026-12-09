@@ -9,6 +9,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+$club_plans_url = function_exists( 'negar_theme_club_page_url' ) ? negar_theme_club_page_url() : home_url( '/customer-club/' );
 ?>
 
 <div class="negar-navigation-bar bg-white border-b border-slate-100 hidden md:block py-2.5">
@@ -56,15 +58,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		</div>
 
-		<!-- Left Side: Special Promo Card Callout (Matching Demo Screenshot) -->
+		<!-- Left Side: Pro Subscription Plans Callout -->
 		<div class="flex items-center gap-3">
-			<a href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>" class="flex items-center gap-2.5 group">
-				<div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-lg shadow-xs">
-					📦
+			<a href="<?php echo esc_url( $club_plans_url ); ?>" class="negar-header-subscription-link flex items-center gap-2.5 group">
+				<div class="negar-header-subscription-link__icon w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shadow-xs">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"></path>
+						<path d="M5 20h14"></path>
+					</svg>
 				</div>
-				<div class="flex flex-col text-right">
-					<span class="text-xs font-black text-rose-600 leading-tight group-hover:underline"><?php esc_html_e( 'تخفیفات ویژه', 'negar-shop' ); ?></span>
-					<span class="text-3xs text-slate-400 font-medium leading-tight"><?php esc_html_e( 'برای فصل تابستان', 'negar-shop' ); ?></span>
+				<div class="negar-header-subscription-link__text flex flex-col items-start">
+					<span class="text-xs font-black text-rose-600 leading-tight group-hover:underline"><?php esc_html_e( 'اشتراک پرو', 'negar-shop' ); ?></span>
+					<span class="text-3xs text-slate-400 font-medium leading-tight"><?php esc_html_e( 'مشاهده پلن‌های اشتراک', 'negar-shop' ); ?></span>
 				</div>
 			</a>
 		</div>

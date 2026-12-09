@@ -870,6 +870,44 @@ body.drawer-open {
   font-size: 0.8rem;
   font-weight: 500;
 }
+.mobile-drawer-subscription {
+  padding: 0.75rem 1rem;
+}
+
+.mobile-drawer-subscription__btn {
+  background-color: var(--color-primary, #e90544);
+  color: #ffffff !important;
+  text-decoration: none;
+  min-height: 46px;
+  padding: 0.75rem 1rem;
+  border-radius: 0.625rem;
+  box-shadow: 0 2px 6px rgba(233, 5, 68, 0.25);
+}
+
+.mobile-drawer-subscription__btn:hover,
+.mobile-drawer-subscription__btn:focus-visible {
+  background-color: var(--color-primary-hover, #c40439);
+  color: #ffffff !important;
+  outline: 2px solid rgba(233, 5, 68, 0.35);
+  outline-offset: 1px;
+}
+
+.negar-header-subscription-link__text {
+  text-align: right !important;
+  align-items: flex-start;
+}
+
+.negar-header-subscription-link__icon {
+  background-color: #fff1f2;
+  color: var(--color-primary, #e90544);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.negar-header-subscription-link:hover .negar-header-subscription-link__icon {
+  background-color: #ffe4e6;
+  transform: translateY(-1px);
+}
+
 .mobile-drawer-tabs .tab-btn.active {
   background-color: #ffffff;
   color: var(--color-primary);

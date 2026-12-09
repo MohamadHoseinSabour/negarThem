@@ -16,7 +16,7 @@ class Negar_Club_Database {
 	/**
 	 * Database schema version.
 	 */
-	const DB_VERSION = '1.3.0';
+	const DB_VERSION = '1.4.0';
 
 	/**
 	 * Get dynamic table name with test prefix support for isolated execution.
@@ -148,19 +148,46 @@ class Negar_Club_Database {
 
 		dbDelta( $sql_tokens );
 
+		// 5. Table: wp_negar_club_upgrade_requests (Customer VIP Plan Upgrade Requests)
+		$table_upgrades = self::get_table_name( 'upgrade_requests' );
+		$sql_upgrades   = "CREATE TABLE {$table_upgrades} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  membership_id bigint(20) unsigned NOT NULL,
+  customer_id bigint(20) unsigned NOT NULL,
+  current_plan_id varchar(32) NOT NULL,
+  target_plan_id varchar(32) NOT NULL,
+  current_ceiling bigint(20) unsigned NOT NULL DEFAULT 0,
+  target_ceiling bigint(20) unsigned NOT NULL DEFAULT 0,
+  prepayment_difference bigint(20) unsigned NOT NULL DEFAULT 0,
+  customer_note text DEFAULT NULL,
+  operator_note text DEFAULT NULL,
+  status varchar(24) NOT NULL DEFAULT 'pending',
+  reviewed_by bigint(20) unsigned DEFAULT NULL,
+  reviewed_at datetime DEFAULT NULL,
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY  (id),
+  KEY ix_customer_status (customer_id, status),
+  KEY ix_membership (membership_id, status),
+  KEY ix_status_created (status, created_at)
+) {$charset_collate};";
+
+		dbDelta( $sql_upgrades );
+
 		// Ensure InnoDB storage engine for ACID transactions and row-level locking support
-		$all_club_tables = array( $table_applications, $table_audit_log, $table_memberships, $table_tokens );
+		$all_club_tables = array( $table_applications, $table_audit_log, $table_memberships, $table_tokens, $table_upgrades );
 		foreach ( $all_club_tables as $tbl ) {
 			$wpdb->query( "ALTER TABLE `{$tbl}` ENGINE = InnoDB" );
 		}
 
 		// Strict verification of table creation before recording success (Fix D)
-		$app_exists    = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_applications ) );
-		$audit_exists  = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_audit_log ) );
-		$mem_exists    = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_memberships ) );
-		$tokens_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_tokens ) );
+		$app_exists      = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_applications ) );
+		$audit_exists    = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_audit_log ) );
+		$mem_exists      = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_memberships ) );
+		$tokens_exists   = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_tokens ) );
+		$upgrades_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_upgrades ) );
 
-		if ( $app_exists === $table_applications && $audit_exists === $table_audit_log && $mem_exists === $table_memberships && $tokens_exists === $table_tokens ) {
+		if ( $app_exists === $table_applications && $audit_exists === $table_audit_log && $mem_exists === $table_memberships && $tokens_exists === $table_tokens && $upgrades_exists === $table_upgrades ) {
 			if ( ! defined( 'NEGAR_CLUB_TEST_PREFIX' ) ) {
 				update_option( 'negar_club_db_version', self::DB_VERSION );
 			}
@@ -517,6 +544,157 @@ class Negar_Club_Database {
 		}
 
 		return $wpdb->get_results( $sql );
+	}
+
+	/**
+	 * Create a new VIP plan upgrade request.
+	 *
+	 * @param array $data Upgrade request fields.
+	 * @return int|false Inserted request ID or false on failure.
+	 */
+	public static function create_upgrade_request( $data ) {
+		global $wpdb;
+
+		$table    = self::get_table_name( 'upgrade_requests' );
+		$defaults = array(
+			'membership_id'         => 0,
+			'customer_id'           => 0,
+			'current_plan_id'       => '',
+			'target_plan_id'        => '',
+			'current_ceiling'       => 0,
+			'target_ceiling'        => 0,
+			'prepayment_difference' => 0,
+			'customer_note'         => null,
+			'operator_note'         => null,
+			'status'                => 'pending',
+			'reviewed_by'           => null,
+			'reviewed_at'           => null,
+			'created_at'            => current_time( 'mysql' ),
+			'updated_at'            => current_time( 'mysql' ),
+		);
+
+		$row                          = wp_parse_args( $data, $defaults );
+		$row['membership_id']         = (int) $row['membership_id'];
+		$row['customer_id']           = (int) $row['customer_id'];
+		$row['current_plan_id']       = sanitize_key( (string) $row['current_plan_id'] );
+		$row['target_plan_id']        = sanitize_key( (string) $row['target_plan_id'] );
+		$row['current_ceiling']       = max( 0, (int) $row['current_ceiling'] );
+		$row['target_ceiling']        = max( 0, (int) $row['target_ceiling'] );
+		$row['prepayment_difference'] = max( 0, (int) $row['prepayment_difference'] );
+		$row['status']                = sanitize_key( (string) $row['status'] );
+
+		$inserted = $wpdb->insert( $table, $row );
+		if ( false === $inserted ) {
+			return false;
+		}
+
+		return (int) $wpdb->insert_id;
+	}
+
+	/**
+	 * Retrieve a single upgrade request by ID.
+	 *
+	 * @param int $request_id Upgrade request ID.
+	 * @return object|null
+	 */
+	public static function get_upgrade_request( $request_id ) {
+		global $wpdb;
+
+		$table = self::get_table_name( 'upgrade_requests' );
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE id = %d", (int) $request_id ) );
+	}
+
+	/**
+	 * Get the active pending upgrade request for a customer.
+	 *
+	 * @param int $customer_id WordPress user ID.
+	 * @return object|null
+	 */
+	public static function get_pending_upgrade_request_by_customer( $customer_id ) {
+		global $wpdb;
+
+		$table = self::get_table_name( 'upgrade_requests' );
+		return $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT * FROM `{$table}` WHERE customer_id = %d AND status = 'pending' ORDER BY id DESC LIMIT 1",
+				(int) $customer_id
+			)
+		);
+	}
+
+	/**
+	 * List recent upgrade requests for a customer.
+	 *
+	 * @param int $customer_id WordPress user ID.
+	 * @param int $limit       Maximum rows.
+	 * @return array
+	 */
+	public static function get_upgrade_requests_by_customer( $customer_id, $limit = 10 ) {
+		global $wpdb;
+
+		$table = self::get_table_name( 'upgrade_requests' );
+		$limit = max( 1, min( 50, (int) $limit ) );
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM `{$table}` WHERE customer_id = %d ORDER BY id DESC LIMIT %d",
+				(int) $customer_id,
+				$limit
+			)
+		);
+	}
+
+	/**
+	 * List upgrade requests associated with a specific membership.
+	 *
+	 * @param int $membership_id Membership ID.
+	 * @param int $limit         Maximum rows.
+	 * @return array
+	 */
+	public static function get_upgrade_requests_by_membership( $membership_id, $limit = 10 ) {
+		global $wpdb;
+
+		$table = self::get_table_name( 'upgrade_requests' );
+		$limit = max( 1, min( 50, (int) $limit ) );
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM `{$table}` WHERE membership_id = %d ORDER BY id DESC LIMIT %d",
+				(int) $membership_id,
+				$limit
+			)
+		);
+	}
+
+	/**
+	 * Count all pending VIP upgrade requests across customers.
+	 *
+	 * @return int
+	 */
+	public static function count_pending_upgrade_requests() {
+		global $wpdb;
+
+		$table = self::get_table_name( 'upgrade_requests' );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}` WHERE status = 'pending'" );
+	}
+
+	/**
+	 * Update an upgrade request row.
+	 *
+	 * @param int   $request_id Upgrade request ID.
+	 * @param array $data       Columns to update.
+	 * @return bool
+	 */
+	public static function update_upgrade_request( $request_id, $data ) {
+		global $wpdb;
+
+		$table              = self::get_table_name( 'upgrade_requests' );
+		$data['updated_at'] = current_time( 'mysql' );
+		$updated            = $wpdb->update(
+			$table,
+			$data,
+			array( 'id' => (int) $request_id )
+		);
+
+		return false !== $updated;
 	}
 
 	/**

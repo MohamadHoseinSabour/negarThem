@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $mobile_hotline      = trim( (string) negar_theme_setting( 'contact', 'phone', '', 'negar_shop_phone_hotline' ) );
 $mobile_hotline_href = function_exists( 'negar_shop_phone_href' ) ? negar_shop_phone_href( $mobile_hotline ) : preg_replace( '/[^0-9+]/', '', $mobile_hotline );
+$club_plans_url      = function_exists( 'negar_theme_club_page_url' ) ? negar_theme_club_page_url() : home_url( '/customer-club/' );
 ?>
 <div id="negar-mobile-drawer" class="negar-drawer offcanvas-drawer fixed top-0 bottom-0 right-0 w-4/5 max-w-sm bg-white shadow-2xl z-50 flex flex-col transition duration-300 transform translate-x-full" aria-hidden="true">
 	<!-- Drawer Header -->
@@ -26,6 +27,17 @@ $mobile_hotline_href = function_exists( 'negar_shop_phone_href' ) ? negar_shop_p
 				<line x1="6" y1="6" x2="18" y2="18"></line>
 			</svg>
 		</button>
+	</div>
+
+	<!-- Pro Subscription Plans CTA (Above Tabs) -->
+	<div class="mobile-drawer-subscription flex border-b border-slate-200 bg-slate-100/70">
+		<a href="<?php echo esc_url( $club_plans_url ); ?>" class="mobile-drawer-subscription__btn flex-1 text-xs font-bold text-center rounded-lg transition flex items-center justify-center gap-2">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"></path>
+				<path d="M5 20h14"></path>
+			</svg>
+			<span><?php esc_html_e( 'مشاهده پلن‌های اشتراک پرو', 'negar-shop' ); ?></span>
+		</a>
 	</div>
 
 	<!-- Drawer Tab Switches -->

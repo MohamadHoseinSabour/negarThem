@@ -603,6 +603,137 @@ class Negar_Club_Admin_Memberships {
 					add_settings_error( 'negar_club_membership_notices', 'confirm_success', 'دریافت وجه پیش‌پرداخت با موفقیت تایید و عضویت VIP فعال گردید.', 'success' );
 					break;
 
+				// 7. Approve VIP Plan Upgrade Request
+				case 'approve_upgrade':
+					if ( 'active' !== $membership->status ) {
+						throw new Exception( 'تنها عضویت‌های فعال قابلیت ارتقا دارند.' );
+					}
+
+					$upgrade_request_id = isset( $_POST['upgrade_request_id'] ) ? (int) $_POST['upgrade_request_id'] : 0;
+					$upgrade_req        = $upgrade_request_id > 0 ? Negar_Club_Database::get_upgrade_request( $upgrade_request_id ) : null;
+					if ( ! $upgrade_req || (int) $upgrade_req->membership_id !== (int) $membership_id || 'pending' !== $upgrade_req->status ) {
+						throw new Exception( 'درخواست ارتقای معتبری در وضعیت انتظار بررسی یافت نشد.' );
+					}
+
+					$target_conf = Negar_Club_VIP_Products::get_plan_configs( $upgrade_req->target_plan_id );
+					if ( ! $target_conf ) {
+						throw new Exception( 'طرح هدف انتخاب‌شده معتبر نمی‌باشد.' );
+					}
+
+					$approved_ceiling = isset( $_POST['approved_ceiling'] ) && '' !== trim( (string) $_POST['approved_ceiling'] )
+						? self::validate_monetary_input( $_POST['approved_ceiling'], 'سقف خرید جدید', false )
+						: (int) $upgrade_req->target_ceiling;
+
+					$used_purchase = (int) $membership->used_purchase_amount;
+					if ( $approved_ceiling < $used_purchase ) {
+						throw new Exception( sprintf( 'سقف جدید (%s تومان) نمی‌تواند از مبلغ خرید ثبت‌شده قبلی (%s تومان) کمتر باشد.', number_format( $approved_ceiling ), number_format( $used_purchase ) ) );
+					}
+
+					$new_capacity    = max( 0, $approved_ceiling - $used_purchase );
+					$new_term_months = isset( $target_conf['duration_months'] ) ? max( 1, (int) $target_conf['duration_months'] ) : (int) $membership->term_months;
+					$target_title    = Negar_Club_Customer_Dashboard::get_plan_title( $upgrade_req->target_plan_id );
+
+					$updated = Negar_Club_Database::update_membership(
+						$membership_id,
+						array(
+							'plan_id'                     => $upgrade_req->target_plan_id,
+							'purchase_ceiling'            => $approved_ceiling,
+							'available_purchase_capacity' => $new_capacity,
+							'term_months'                 => $new_term_months,
+							'notes'                       => sprintf( 'ارتقای اشتراک VIP به طرح «%s» تایید شد. دلیل: %s', $target_title, $reason ),
+							'last_operator_id'            => $operator_id,
+						)
+					);
+
+					if ( ! $updated ) {
+						throw new Exception( 'خطا در به‌روزرسانی طرح عضویت در پایگاه داده.' );
+					}
+
+					$req_updated = Negar_Club_Database::update_upgrade_request(
+						$upgrade_request_id,
+						array(
+							'status'        => 'approved',
+							'operator_note' => $reason,
+							'reviewed_by'   => $operator_id,
+							'reviewed_at'   => current_time( 'mysql' ),
+						)
+					);
+
+					if ( ! $req_updated ) {
+						throw new Exception( 'خطا در به‌روزرسانی وضعیت درخواست ارتقا.' );
+					}
+
+					$audit_id = Negar_Club_Database::log_audit(
+						'club_membership',
+						$membership_id,
+						'membership:upgrade_approved',
+						$old_state,
+						array(
+							'upgrade_request_id' => $upgrade_request_id,
+							'new_plan_id'        => $upgrade_req->target_plan_id,
+							'new_ceiling'        => $approved_ceiling,
+							'new_capacity'       => $new_capacity,
+						),
+						$operator_id,
+						$reason
+					);
+
+					if ( false === $audit_id ) {
+						throw new Exception( 'خطا در ثبت لاگ ممیزی عملیات در پایگاه داده.' );
+					}
+
+					if ( ! empty( $submission_token ) ) {
+						Negar_Club_Database::record_submission_token( $submission_token, $operator_id );
+					}
+
+					Negar_Club_Database::commit();
+					add_settings_error( 'negar_club_membership_notices', 'upgrade_approved', sprintf( 'درخواست ارتقا به طرح «%s» با موفقیت تایید و اعمال شد.', $target_title ), 'success' );
+					break;
+
+				// 8. Reject VIP Plan Upgrade Request
+				case 'reject_upgrade':
+					$upgrade_request_id = isset( $_POST['upgrade_request_id'] ) ? (int) $_POST['upgrade_request_id'] : 0;
+					$upgrade_req        = $upgrade_request_id > 0 ? Negar_Club_Database::get_upgrade_request( $upgrade_request_id ) : null;
+					if ( ! $upgrade_req || (int) $upgrade_req->membership_id !== (int) $membership_id || 'pending' !== $upgrade_req->status ) {
+						throw new Exception( 'درخواست ارتقای معتبری در وضعیت انتظار بررسی یافت نشد.' );
+					}
+
+					$req_updated = Negar_Club_Database::update_upgrade_request(
+						$upgrade_request_id,
+						array(
+							'status'        => 'rejected',
+							'operator_note' => $reason,
+							'reviewed_by'   => $operator_id,
+							'reviewed_at'   => current_time( 'mysql' ),
+						)
+					);
+
+					if ( ! $req_updated ) {
+						throw new Exception( 'خطا در ثبت رد درخواست ارتقا.' );
+					}
+
+					$audit_id = Negar_Club_Database::log_audit(
+						'club_membership',
+						$membership_id,
+						'membership:upgrade_rejected',
+						array( 'upgrade_request_id' => $upgrade_request_id, 'status' => 'pending' ),
+						array( 'upgrade_request_id' => $upgrade_request_id, 'status' => 'rejected' ),
+						$operator_id,
+						$reason
+					);
+
+					if ( false === $audit_id ) {
+						throw new Exception( 'خطا در ثبت لاگ ممیزی عملیات در پایگاه داده.' );
+					}
+
+					if ( ! empty( $submission_token ) ) {
+						Negar_Club_Database::record_submission_token( $submission_token, $operator_id );
+					}
+
+					Negar_Club_Database::commit();
+					add_settings_error( 'negar_club_membership_notices', 'upgrade_rejected', 'درخواست ارتقای اشتراک رد و به مشتری اطلاع‌رسانی شد.', 'success' );
+					break;
+
 				default:
 					throw new Exception( 'عملیات درخواستی معتبر نمی‌باشد.' );
 			}
@@ -643,7 +774,8 @@ class Negar_Club_Admin_Memberships {
 			'limit'   => 30,
 		);
 
-		$memberships = Negar_Club_Database::query_memberships( $args );
+		$memberships     = Negar_Club_Database::query_memberships( $args );
+		$pending_upgrades = Negar_Club_Database::count_pending_upgrade_requests();
 
 		?>
 		<div class="wrap negar-club-admin-wrap" dir="rtl">
@@ -651,6 +783,14 @@ class Negar_Club_Admin_Memberships {
 			<hr class="wp-header-end">
 
 			<?php settings_errors( 'negar_club_membership_notices' ); ?>
+
+			<?php if ( $pending_upgrades > 0 ) : ?>
+				<div class="notice notice-warning" style="padding: 10px 14px; margin-top: 12px;">
+					<p style="margin: 0;">
+						<strong><?php echo esc_html( number_format_i18n( $pending_upgrades ) ); ?> درخواست ارتقای اشتراک VIP</strong> در انتظار بررسی کارشناس است. روی دکمه «مدیریت» عضو مربوطه کلیک کنید.
+					</p>
+				</div>
+			<?php endif; ?>
 
 			<div class="negar-club-admin-card" style="margin-top: 15px; background: #fff; border: 1px solid #ccd0d4; padding: 15px; border-radius: 6px;">
 				<form method="get" action="">
@@ -733,11 +873,22 @@ class Negar_Club_Admin_Memberships {
 							$user = get_userdata( (int) $mem->customer_id );
 							$user_label = $user ? ( $user->display_name ?: $user->user_login ) : 'کاربر #' . $mem->customer_id;
 							$plan_title = 'negar_aghaz' === $mem->plan_id ? 'نگار آغاز' : ( 'negar_plus' === $mem->plan_id ? 'نگار پلاس' : ( 'negar_vizhe' === $mem->plan_id ? 'نگار ویژه' : $mem->plan_id ) );
+							$mem_upgrades = Negar_Club_Database::get_upgrade_requests_by_membership( (int) $mem->id, 5 );
+							$has_pending_upgrade = false;
+							foreach ( $mem_upgrades as $up_row ) {
+								if ( 'pending' === $up_row->status ) {
+									$has_pending_upgrade = true;
+									break;
+								}
+							}
 						?>
 							<tr>
 								<td><strong>#<?php echo esc_html( $mem->id ); ?></strong></td>
 								<td>
 									<strong><?php echo esc_html( $user_label ); ?></strong>
+									<?php if ( $has_pending_upgrade ) : ?>
+										<span style="display: inline-block; background: #fef3c7; color: #92400e; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-right: 4px;">درخواست ارتقا</span>
+									<?php endif; ?>
 									<?php if ( $user && $user->user_email ) : ?>
 										<br><small style="color: #666;"><?php echo esc_html( $user->user_email ); ?></small>
 									<?php endif; ?>
@@ -782,8 +933,16 @@ class Negar_Club_Admin_Memberships {
 			return;
 		}
 
-		$user = get_userdata( (int) $mem->customer_id );
-		$plan_title = 'negar_aghaz' === $mem->plan_id ? 'نگار آغاز' : ( 'negar_plus' === $mem->plan_id ? 'نگار پلاس' : ( 'negar_vizhe' === $mem->plan_id ? 'نگار ویژه' : $mem->plan_id ) );
+		$user            = get_userdata( (int) $mem->customer_id );
+		$plan_title      = 'negar_aghaz' === $mem->plan_id ? 'نگار آغاز' : ( 'negar_plus' === $mem->plan_id ? 'نگار پلاس' : ( 'negar_vizhe' === $mem->plan_id ? 'نگار ویژه' : $mem->plan_id ) );
+		$upgrade_reqs    = Negar_Club_Database::get_upgrade_requests_by_membership( (int) $mem->id, 10 );
+		$pending_upgrade = null;
+		foreach ( $upgrade_reqs as $up_row ) {
+			if ( 'pending' === $up_row->status ) {
+				$pending_upgrade = $up_row;
+				break;
+			}
+		}
 
 		?>
 		<div class="wrap negar-club-admin-wrap" dir="rtl">
@@ -875,6 +1034,54 @@ class Negar_Club_Admin_Memberships {
 			<!-- Manual Operations Section -->
 			<h2 style="margin-top: 30px;">اقدامات اپراتور فروشگاه</h2>
 			<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+
+				<?php if ( $pending_upgrade ) :
+					$target_plan_title = Negar_Club_Customer_Dashboard::get_plan_title( $pending_upgrade->target_plan_id );
+				?>
+					<div class="postbox" style="padding: 15px; grid-column: 1 / -1; border: 2px solid #d97706; background: #fffbeb;">
+						<h3 style="color: #92400e; margin-top: 0;">درخواست ارتقای اشتراک VIP در انتظار بررسی</h3>
+						<p style="font-size: 13px; color: #78350f; line-height: 1.7;">
+							مشتری درخواست ارتقا از طرح <strong><?php echo esc_html( $plan_title ); ?></strong> به طرح <strong><?php echo esc_html( $target_plan_title ); ?></strong> را ثبت کرده است.<br>
+							افزایش سقف: <strong><?php echo esc_html( number_format( (int) $pending_upgrade->current_ceiling ) ); ?></strong> &larr; <strong><?php echo esc_html( number_format( (int) $pending_upgrade->target_ceiling ) ); ?> تومان</strong>
+							| مابه‌التفاوت برآوردی پیش‌پرداخت: <strong><?php echo esc_html( number_format( (int) $pending_upgrade->prepayment_difference ) ); ?> تومان</strong>
+							<?php if ( ! empty( $pending_upgrade->customer_note ) ) : ?>
+								<br>توضیحات مشتری: <em><?php echo esc_html( $pending_upgrade->customer_note ); ?></em>
+							<?php endif; ?>
+						</p>
+
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px;">
+							<form method="post" action="" style="background: #fff; padding: 12px; border: 1px solid #fde68a; border-radius: 6px;">
+								<?php wp_nonce_field( 'negar_club_operator_membership_action', 'negar_club_membership_nonce' ); ?>
+								<input type="hidden" name="negar_club_membership_action" value="approve_upgrade">
+								<input type="hidden" name="membership_id" value="<?php echo esc_attr( $mem->id ); ?>">
+								<input type="hidden" name="upgrade_request_id" value="<?php echo esc_attr( $pending_upgrade->id ); ?>">
+								<input type="hidden" name="negar_club_submission_token" value="<?php echo esc_attr( wp_generate_uuid4() ); ?>">
+								<p style="margin: 0 0 8px;">
+									<label><strong>سقف خرید مصوب جدید (تومان):</strong></label><br>
+									<input type="number" name="approved_ceiling" value="<?php echo esc_attr( (int) $pending_upgrade->target_ceiling ); ?>" required class="regular-text">
+								</p>
+								<p style="margin: 0 0 8px;">
+									<label><strong>توضیحات تایید (الزامی):</strong></label><br>
+									<textarea name="reason" rows="2" class="large-text" required placeholder="تایید ارتقای اشتراک و هماهنگی مابه‌التفاوت پیش‌پرداخت"></textarea>
+								</p>
+								<button type="submit" class="button button-primary">تایید و اعمال ارتقای اشتراک</button>
+							</form>
+
+							<form method="post" action="" style="background: #fff; padding: 12px; border: 1px solid #fecaca; border-radius: 6px;">
+								<?php wp_nonce_field( 'negar_club_operator_membership_action', 'negar_club_membership_nonce' ); ?>
+								<input type="hidden" name="negar_club_membership_action" value="reject_upgrade">
+								<input type="hidden" name="membership_id" value="<?php echo esc_attr( $mem->id ); ?>">
+								<input type="hidden" name="upgrade_request_id" value="<?php echo esc_attr( $pending_upgrade->id ); ?>">
+								<input type="hidden" name="negar_club_submission_token" value="<?php echo esc_attr( wp_generate_uuid4() ); ?>">
+								<p style="margin: 0 0 8px;">
+									<label><strong>دلیل رد درخواست (نمایش برای مشتری):</strong></label><br>
+									<textarea name="reason" rows="4" class="large-text" required placeholder="علت رد درخواست ارتقا"></textarea>
+								</p>
+								<button type="submit" class="button button-secondary">رد درخواست ارتقا</button>
+							</form>
+						</div>
+					</div>
+				<?php endif; ?>
 
 				<?php if ( 'pending_operator_review' === $mem->status ) : ?>
 					<div class="postbox" style="padding: 15px; grid-column: 1 / -1; border: 1px solid #084298; background: #f0f7ff;">

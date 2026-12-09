@@ -39,6 +39,15 @@ $current_user = wp_get_current_user();
 		</p>
 	</div>
 
+	<?php
+	/**
+	 * Hook: woocommerce_account_dashboard.
+	 *
+	 * Renders Customer Club VIP membership summary & upgrade CTA when active.
+	 */
+	do_action( 'woocommerce_account_dashboard' );
+	?>
+
 	<!-- Quick Action Cards Grid -->
 	<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
 		

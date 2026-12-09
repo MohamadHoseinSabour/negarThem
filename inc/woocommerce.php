@@ -322,3 +322,28 @@ function negar_shop_body_classes( $classes ) {
 	return $classes;
 }
 add_filter( 'body_class', 'negar_shop_body_classes' );
+
+/**
+ * Remove WooCommerce default English privacy policy notice above the checkout Place Order button.
+ *
+ * @return void
+ */
+function negar_shop_remove_checkout_privacy_policy_text() {
+	remove_action( 'woocommerce_checkout_terms_and_conditions', 'wc_checkout_privacy_policy_text', 20 );
+}
+add_action( 'init', 'negar_shop_remove_checkout_privacy_policy_text', 20 );
+
+/**
+ * Ensure checkout privacy policy text stays empty if queried via helper filter.
+ *
+ * @param string $text Privacy policy notice text.
+ * @param string $type Context type ('checkout' or 'registration').
+ * @return string
+ */
+function negar_shop_filter_checkout_privacy_policy_text( $text, $type ) {
+	if ( 'checkout' === $type ) {
+		return '';
+	}
+	return $text;
+}
+add_filter( 'woocommerce_get_privacy_policy_text', 'negar_shop_filter_checkout_privacy_policy_text', 99, 2 );

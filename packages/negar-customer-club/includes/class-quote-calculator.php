@@ -13,6 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! class_exists( 'Negar_Club_Quote_Calculator' ) ) :
+
 class Negar_Club_Quote_Calculator {
 
 	/**
@@ -282,3 +284,5 @@ class Negar_Club_Quote_Calculator {
 		return new WP_REST_Response( $result, 200 );
 	}
 }
+
+endif;

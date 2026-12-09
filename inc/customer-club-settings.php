@@ -285,6 +285,34 @@ function negar_theme_ensure_club_page() {
 }
 
 /**
+ * Return the public URL for the Customer Club / Pro Subscription Plans page.
+ *
+ * @return string
+ */
+function negar_theme_club_page_url() {
+	$page_id = (int) get_option( 'negar_theme_club_page_id', 0 );
+	if ( $page_id > 0 ) {
+		$page = get_post( $page_id );
+		if ( $page && 'page' === $page->post_type && 'publish' === $page->post_status ) {
+			$permalink = get_permalink( $page );
+			if ( $permalink ) {
+				return $permalink;
+			}
+		}
+	}
+
+	$page = get_page_by_path( 'customer-club' );
+	if ( $page && 'publish' === $page->post_status ) {
+		$permalink = get_permalink( $page );
+		if ( $permalink ) {
+			return $permalink;
+		}
+	}
+
+	return home_url( '/customer-club/' );
+}
+
+/**
  * Routine executed when theme is switched / activated.
  *
  * Ensures customer club option, creates the page if missing, and flushes rewrite rules once.
